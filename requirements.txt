@@ -1,0 +1,18 @@
+# EMBER2024 / thrember is not on PyPI: pip install ../EMBER2024 (commit 0ef753e, see README)
+# thrember imports signify.authenticode.SignedPEFile, which signify 0.8+ removed
+signify<0.8
+pywebview
+lightgbm
+shap
+pefile
+yara-python
+cryptography
+anthropic
+openai
+google-genai
+scikit-learn
+matplotlib
+numpy
+watchdog
+pytest
+pyinstaller

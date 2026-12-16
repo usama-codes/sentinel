@@ -1,0 +1,14 @@
+# local data: models, hash DB, vault, sqlite
+data/
+vault/
+samples/
+*.bin
+.env
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+build/
+dist/
+*.spec
+!sentinel.spec
