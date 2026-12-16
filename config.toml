@@ -1,0 +1,40 @@
+# Sentinel configuration. No secrets here: API keys come from the environment / .env.
+
+[paths]
+data_dir = "data"                 # relative to the repo root
+models_dir = "data/models"
+hash_db = "data/hashes.sqlite"
+app_db = "data/sentinel.sqlite"
+rules_dir = "rules"
+# vault defaults to %LOCALAPPDATA%\Sentinel (Windows) or ~/.local/share/Sentinel (elsewhere)
+vault_dir = ""
+
+[ml]
+# File names inside models_dir, from joyce8/EMBER2024-benchmark-models (scripts/setup_models.py).
+detector_model = "EMBER2024_PE.model"
+family_model = "EMBER2024_family.model"
+family_labels = "family_labels.json"   # list of class names, index == model output column
+max_file_mb = 100
+
+[thresholds]
+# Written by scripts/calibrate.py (thresholds picked on half of the EMBER2024 PE test set).
+calibrated = true
+t_high = 0.633919    # 1% FPR on EMBER2024 test set
+t_low = 0.136507     # 5% FPR on EMBER2024 test set
+detection_tpr_at_1fpr = 0.967796
+false_alarm_rate = 0.010059
+
+[scan]
+workers = 4
+progress_interval_ms = 100
+
+[quarantine]
+auto_delete_days = 30
+
+[analyst]
+provider = "anthropic"            # anthropic | openai | gemini | none
+anthropic_model = "claude-sonnet-5-5"
+openai_model = "gpt-5-mini"
+gemini_model = "gemini-2.5-flash"
+max_strings = 30
+max_string_len = 80

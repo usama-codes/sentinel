@@ -1,0 +1,24 @@
+/* Design tokens — spec §10.2, copied verbatim. Do not edit here without updating the spec. */
+:root{
+  /* surfaces & text */
+  --ink:#121417; --paper:#FFFFFF; --mist:#F0F5F4; --mint:#CFE6E5;
+  --slate:#3D4744; --muted:#66726F; --line:#DCE5E3; --mint-muted:#5E7472;
+  /* accent */
+  --lime:#DDF45B;
+  /* status / data (dots, bars, chips only) */
+  --clean:#9FE3B4; --ai:#A99BF5; --quarantined:#8FD3E8;
+  --malicious-chip:#F28BA8; --threat:#E0466E; --suspicious:#E9A23B;
+  /* radius */
+  --r-card:28px; --r-panel:12px; --r-nav:16px; --r-pill:999px;
+  /* spacing (8-pt grid) */
+  --s-1:4px; --s-2:8px; --s-3:12px; --s-4:16px; --s-5:20px; --s-6:24px;
+  --s-7:28px; --s-8:40px; --s-9:48px; --s-10:64px;
+  /* type */
+  --font:'Google Sans Flex', system-ui, sans-serif;
+}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--font);
+     font-optical-sizing:auto;-webkit-font-smoothing:antialiased}
+.tn{font-variant-numeric:tabular-nums}
+.chip{font-size:13px;font-weight:550;padding:5px 10px;border-radius:var(--r-pill);
+      font-variation-settings:'ROND' 100;background:var(--lime);color:var(--ink)}
+:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
