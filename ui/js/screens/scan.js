@@ -130,8 +130,8 @@ async function renderResults(main, scanId, filter) {
   main.querySelector("#qall")?.addEventListener("click", async (e) => {
     const btn = e.currentTarget;
     const { rows: flagged } = await call("get_scan", scanId, "needs_action");
-    const ids = flagged.filter((r) => !r.quarantined).map((r) => r.id);
-    if (!ids.length) { toast("Everything flagged is already in quarantine", "shield_lock", { label: "View", href: "#/quarantine" }); return; }
+    const ids = flagged.filter((r) => !r.quarantined && !r.allowed).map((r) => r.id);
+    if (!ids.length) { toast("Nothing left to quarantine: flagged files are locked away or marked safe", "shield_lock", { label: "View", href: "#/quarantine" }); return; }
     const ok = await confirmDialog({
       title: `Quarantine ${ids.length} ${ids.length === 1 ? "file" : "files"}?`,
       body: "Each file is encrypted into the vault and removed from its folder, so it can’t run. You can restore any of them from the Quarantine screen.",
@@ -194,7 +194,7 @@ function resultTable(rows) {
       return html`<tr>
       <td>${raw(flagged ? html`<a class="file" href="#/threat/${r.id}">${r.name}</a>` : html`<span class="file" style="font-weight:500">${r.name}</span>`)}
         <div class="where-sub" title="${r.path}">${folderOf(r.path)}</div></td>
-      <td><span class="vdot"><span class="dot" style="background:${r.quarantined ? "var(--quarantined)" : VERDICT_DOT[r.verdict]}"></span>${r.quarantined ? "Quarantined" : r.verdict[0].toUpperCase() + r.verdict.slice(1)}</span></td>
+      <td><span class="vdot"><span class="dot" style="background:${r.quarantined ? "var(--quarantined)" : VERDICT_DOT[r.verdict]}"></span>${r.quarantined ? "Quarantined" : r.allowed ? "Marked safe" : r.verdict[0].toUpperCase() + r.verdict.slice(1)}</span></td>
       <td style="color:var(--slate)">${r.caught_by || "—"}</td>
       <td>${raw(r.ml_score == null
         ? html`<span class="muted">${r.ml_note || "Not a PE file"}</span>`

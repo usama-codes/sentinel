@@ -68,6 +68,7 @@ def test_mark_safe(api, tmp_path):
     wait_done(api, sid)
     rid = api.get_scan(sid, "needs_action")["rows"][0]["id"]
     assert api.mark_safe(rid)
+    assert api.get_scan(sid, "needs_action")["rows"][0]["allowed"] is True  # "Quarantine all" skips it
     sid2 = api.scan_files([str(p)])
     wait_done(api, sid2)
     assert api.get_scan(sid2, "all")["rows"][0]["verdict"] == "clean"
