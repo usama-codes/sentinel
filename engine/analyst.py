@@ -218,7 +218,7 @@ class GeminiProvider:
     def __init__(self, model: str):
         from google import genai
         self.model = model
-        self.client = genai.Client()
+        self.client = genai.Client(http_options={"timeout": 60_000})  # milliseconds
 
     def complete(self, system: str, user: str) -> str:
         from google.genai import types

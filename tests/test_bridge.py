@@ -23,6 +23,7 @@ def api(tmp_path, monkeypatch):
     cfg.raw["paths"]["app_db"] = str(tmp_path / "app.sqlite")
     cfg.raw["paths"]["hash_db"] = str(tmp_path / "h.sqlite")
     cfg.raw["paths"]["vault_dir"] = str(tmp_path / "vault")
+    cfg.raw["analyst"]["provider"] = "none"  # a key in .env must not make tests call a real API
     a = Api(cfg)
     a._window = StubWindow()
     return a
@@ -103,3 +104,23 @@ def test_report_export(api, tmp_path, eicar_file):
     rows = [json.loads(r["result_json"]) for r in api._store.get_results(sid)]
     h, j = write_report(tmp_path / "r.html", api._store.get_scan(sid), rows, api._engine.status())
     assert "1 threat found" in h.read_text() and json.loads(j.read_text())["results"][0]["verdict"] == "malicious"
+
+
+def test_failed_analyst_call_is_retried(api, eicar_file):
+    from engine.analyst import Analyst
+
+    class Down:
+        name, model = "fake", "m"
+
+        def complete(self, s, u):
+            raise ConnectionError("503")
+    api._analyst = Analyst(Down(), {})
+    sid = api.scan_files([str(eicar_file)])
+    wait_done(api, sid)
+    rid = api.get_scan(sid, "needs_action")["rows"][0]["id"]
+    api.get_result(rid)
+    t = time.time()
+    while api._analyst_running:
+        assert time.time() - t < 10
+        time.sleep(0.05)
+    assert api.get_result(rid)["analyst_state"] == "loading"  # nothing stored, so it asks again

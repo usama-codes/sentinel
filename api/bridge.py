@@ -185,7 +185,7 @@ class Api:
         def work():
             try:
                 report = self._analyst.analyze(result)
-                if report is not None:
+                if report is not None and "error" not in report:  # failures retry on the next visit
                     self._store.update_result_json(result_id, "analyst_json", report)
                 self._emit("onAnalystReady", {"result_id": result_id, "analyst": report})
             finally:
