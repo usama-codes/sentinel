@@ -90,7 +90,7 @@ class Engine:
                 family, facts["family_source"] = yara_fam, "YARA rule"
             elif vec is not None:
                 guess = self.ml.family(vec)
-                if guess:
+                if guess and guess[0] != "Unknown family":  # no label file: nothing to name
                     family, facts["family_source"] = guess[0], "Best guess"
                     facts["family_prob"] = round(guess[1], 3)
 
