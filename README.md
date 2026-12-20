@@ -4,7 +4,7 @@
 
 AI-powered antivirus for Windows, built as an Information Security course project. Every file goes through four layers:
 
-1. **Hash database** – SHA-256 against known-malware hashes (MalwareBazaar export + EICAR).
+1. **Hash database** – SHA-256 against known-malware hashes (MalwareBazaar and EMBER2024 lists + EICAR).
 2. **YARA rules** – EICAR, UPX packer, PowerShell/WSH droppers, Defender tampering, plus any community rules you drop in `rules/community/`.
 3. **ML detector** – EMBER2024's pretrained LightGBM model on 2,568 static PE features, with SHAP explanations in plain words and a family best-guess.
 4. **AI analyst** (optional) – an LLM (Anthropic, OpenAI or Gemini) explains flagged files in plain English. It sees structured evidence only, never the file, and **cannot change a verdict**.
@@ -45,9 +45,21 @@ git -C ..\EMBER2024 checkout 0ef753e81d98bf209f71b03cd331dfc190b5b54d
 pip install ..\EMBER2024
 
 python scripts\setup_models.py --all     # PE detector (4 MB) + family model (460 MB)
-python scripts\build_hashdb.py           # EICAR only; pass a MalwareBazaar export to add real hashes
+python scripts\build_hashdb.py           # EICAR only; see "Known-bad hashes" below for real ones
 python app.py                            # --debug opens devtools
 ```
+
+**Known-bad hashes.** These are lists of fingerprints, not malware. Get the "full data dump (CSV)" from
+[MalwareBazaar](https://bazaar.abuse.ch/export/) (free Auth-Key) into `data\bazaar\`, and the EMBER2024 zips
+(see Evaluation) into `data\ember\`, then run:
+
+```powershell
+python scripts\build_hashdb.py data\bazaar\full.csv.zip --ember data\ember
+python scripts\replay_demo.py     # real malware records through the hash, ML and SHAP steps, no malware files
+```
+
+The EMBER2024 hashes are the evaluation test set, so don't report detection rates on it with the hash layer on.
+The Results table above is the ML model alone.
 
 **AI analyst (optional).** Copy `.env.example` to `.env` and set `GEMINI_API_KEY` (or `ANTHROPIC_API_KEY` /
 `OPENAI_API_KEY` and change `[analyst] provider` in `config.toml`). Without a key the analyst card is hidden and
@@ -56,7 +68,7 @@ nothing leaves the machine. Settings shows whether it is connected.
 Other entry points:
 
 * CLI scan: `python -m engine.scanner <file-or-folder>` (or `Sentinel.exe --scan <path>` in a build) prints JSON.
-* Tests: `python -m pytest` (49 tests). Outside Windows, set `SENTINEL_TEST_PE=<benign .exe>` for the two ML tests that need a real PE.
+* Tests: `python -m pytest` (51 tests). Outside Windows, set `SENTINEL_TEST_PE=<benign .exe>` for the two ML tests that need a real PE.
 * UI in a normal browser with mock data: `cd ui && python -m http.server`, then open `http://localhost:8000`.
 
 ## Evaluation
