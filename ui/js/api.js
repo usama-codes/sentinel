@@ -1,14 +1,18 @@
 // Bridge to Python (window.pywebview.api). Opened in a plain browser, it falls back to mock data
 // so the UI can be developed without the engine.
 
+// A native webview host exists before pywebview has injected its bridge, so inside the app we always
+// wait for the bridge, however long it takes. Only a plain browser may fall back to mock data.
+const embedded = !!(window.chrome?.webview || window.webkit?.messageHandlers || window.qt);
+
 const ready = new Promise((resolve) => {
-  if (window.pywebview?.api) return resolve(window.pywebview.api);
+  // pywebview creates `api` empty and fills it just before firing pywebviewready
+  if (window.pywebview?.api?.get_dashboard) return resolve(window.pywebview.api);
   window.addEventListener("pywebviewready", () => resolve(window.pywebview.api), { once: true });
-  // not inside pywebview → mock after a short grace period
-  setTimeout(() => { if (!window.pywebview) resolve(mockApi()); }, 400);
+  if (!embedded) setTimeout(() => { if (!window.pywebview) resolve(mockApi()); }, 400);
 });
 
-export const isMock = () => !window.pywebview;
+export const isMock = () => !embedded && !window.pywebview;
 
 export async function call(method, ...args) {
   const api = await ready;
