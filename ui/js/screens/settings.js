@@ -54,7 +54,7 @@ export async function render(main) {
         <dl class="kv">
           <dt>Provider</dt><dd>${PROVIDER[a.provider] || a.provider || "—"}</dd>
           <dt>Model</dt><dd>${a.model || "—"}</dd>
-          <dt>Sends</dt><dd>Features and short strings, never the file</dd>
+          <dt>Sends</dt><dd>${a.send_file_text ? "Findings, file name and text from flagged files" : "Findings, file name and short strings from programs. No script or document text"}</dd>
         </dl>
         <p class="small muted">${raw(a.connected
           ? "The analyst explains flagged files in plain English. It never changes a verdict."

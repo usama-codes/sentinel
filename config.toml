@@ -36,5 +36,8 @@ provider = "gemini"               # anthropic | openai | gemini | none
 anthropic_model = "claude-sonnet-5-5"
 openai_model = "gpt-5-mini"
 gemini_model = "gemini-3.5-flash-lite"
+# Off: for scripts, documents and other non-programs only the findings and file name are sent.
+# On: their text goes to the cloud provider too (up to 30 strings, plus 3,000 characters of a script).
+send_file_text = false
 max_strings = 30
 max_string_len = 80

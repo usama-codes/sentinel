@@ -252,7 +252,9 @@ def make_provider(cfg: dict) -> LLMProvider | None:
 
 
 class Analyst:
-    def __init__(self, provider: LLMProvider | None, thresholds: dict, max_strings: int = 30, max_len: int = 80):
+    def __init__(self, provider: LLMProvider | None, thresholds: dict, max_strings: int = 30, max_len: int = 80,
+                 send_file_text: bool = False):
+        self.send_file_text = send_file_text
         self.provider = provider
         self.thresholds = thresholds
         self.max_strings = max_strings
@@ -269,6 +271,10 @@ class Analyst:
             return None
         strings = [s[: self.max_len] for s in result.get("facts", {}).get("strings", [])][: self.max_strings]
         evidence = build_evidence(result, strings, self.thresholds)
+        # For anything but a program, the "strings" are the file's own content (a script, a document).
+        # Gated here, at the one exit to the network, so results stored by older scans are covered too.
+        if not self.send_file_text and not result.get("facts", {}).get("is_pe"):
+            evidence["strings"], evidence["script_excerpt"] = [], None
         user, _ = build_prompt(evidence)
         try:
             text = self.provider.complete(SYSTEM_PROMPT, user)

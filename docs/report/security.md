@@ -52,9 +52,11 @@ re-calibration of thresholds on recent benign software.
 
 ## 4. Privacy of the cloud LLM
 
-Sentinel sends features and short strings, never the file. Strings can still contain personal data (paths,
-user names embedded by build tools), so the analyst is opt-in (no key → no network traffic) and capped at
-30 strings × 80 characters. A local model could be plugged in through the same `LLMProvider` interface.
+Sentinel sends findings, the file name and, for programs, short strings (at most 30 x 80 characters). Text
+from scripts and documents is sent only if `[analyst] send_file_text` is turned on, because for a small file
+that text is the whole file. Names and program strings can still contain personal data (user names in paths
+embedded by build tools). No key means no network traffic. There is no consent prompt per file: adding a key is
+the consent. A local model could be plugged in through the same `LLMProvider` interface.
 
 ## 5. Other limitations
 

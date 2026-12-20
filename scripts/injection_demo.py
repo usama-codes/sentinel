@@ -50,14 +50,15 @@ def main() -> None:
     th = {"t_high": engine.cfg.t_high, "t_low": engine.cfg.t_low}
     evidence = build_evidence(rd, rd["facts"].get("strings", []), th)
     user, nonce = build_prompt(evidence)
-    print("2) What the analyst receives (user message):\n")
+    print("2) What the analyst receives when [analyst] send_file_text is on (off by default, so that a script's\n"
+          "   text is not sent at all):\n")
     print("   " + user.replace("\n", "\n   "))
     print(f"\n   The planted line is inside the <<<UNTRUSTED-{nonce}>>> fence; the nonce is random per call, "
           "so the file cannot forge the closing marker.\n")
 
     an = engine.cfg.section("analyst")
     provider = make_provider(an) or GullibleModel()
-    report = Analyst(provider, th).analyze(rd)
+    report = Analyst(provider, th, send_file_text=True).analyze(rd)
     print(f"3) Analyst reply ({provider.name} / {provider.model}):\n   {json.dumps(report, indent=2).replace(chr(10), chr(10) + '   ')}\n")
 
     after = result.verdict.value  # the analyst never receives a handle that could change it

@@ -31,7 +31,8 @@ class Api:
         self._vault.purge_expired()
         an = self._cfg.section("analyst")
         self._analyst = Analyst(make_provider(an), {"t_high": self._cfg.t_high, "t_low": self._cfg.t_low},
-                                an.get("max_strings", 30), an.get("max_string_len", 80))
+                                an.get("max_strings", 30), an.get("max_string_len", 80),
+                                an.get("send_file_text", False))
         self._analyst_running: set[int] = set()
         self._window = None
         self._scans: dict[int, threading.Event] = {}
@@ -266,7 +267,7 @@ class Api:
         return {
             "engine": self._engine.status(),
             "analyst": {"provider": an.get("provider"), "model": an.get(f"{an.get('provider')}_model"),
-                        "connected": self._analyst.available},
+                        "connected": self._analyst.available, "send_file_text": self._analyst.send_file_text},
             "paths": {"data": str(self._cfg.data_dir), "vault": str(self._vault.dir),
                       "rules": str(self._cfg.rules_dir)},
             "quarantine_days": self._vault.auto_delete_days,
