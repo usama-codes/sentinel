@@ -1,20 +1,26 @@
-"""Build data/hashes.sqlite from a MalwareBazaar SHA-256 export (spec §5.1).
+"""Build data/hashes.sqlite, the known-bad SHA-256 list (spec §5.1). Hashes only, never malware.
 
-Download one of these from https://bazaar.abuse.ch/export/ yourself first
-(the exports are hash lists, not malware):
-  - "SHA256 hashes (recent)"  -> a .txt with one hash per line (comments start with #)
-  - "full data dump (CSV)"    -> full.csv (zipped) with sha256_hash and signature columns
+Sources (both optional, use either or both):
+  - MalwareBazaar "full data dump (CSV)" or "SHA256 hashes" export from
+    https://bazaar.abuse.ch/export/ (needs a free Auth-Key), as .csv, .txt or .zip
+  - the EMBER2024 zips in data/ember: every row labelled malicious carries its SHA-256
 
-    python scripts/build_hashdb.py                         # EICAR only (demo)
-    python scripts/build_hashdb.py path/to/export.txt|csv  # + MalwareBazaar
+    python scripts/build_hashdb.py                                      # EICAR only
+    python scripts/build_hashdb.py data/bazaar/full.csv.zip --ember data/ember
+
+The EMBER2024 rows are the test set the ML model is evaluated on. The hash layer will "catch"
+all of them by construction, so never report a detection rate on that set with the hash layer on.
 
 The EICAR test file's hash is always inserted so the hash layer can be demoed.
 """
 from __future__ import annotations
 
+import argparse
 import csv
 import hashlib
 import io
+import json
+import multiprocessing as mp
 import re
 import sys
 import zipfile
@@ -59,19 +65,54 @@ def _csv_row(row):
     yield sha, (sig if sig and sig.lower() != "n/a" else "MalwareBazaar")
 
 
-def main() -> None:
+def ember_hashes(zip_path: Path) -> list[tuple[str, str, str]]:
+    """(sha256, source, signature) for every malicious row of one EMBER2024 feature zip."""
+    rows = []
+    with zipfile.ZipFile(zip_path) as z:
+        for name in z.namelist():
+            if not name.endswith(".jsonl"):
+                continue
+            with z.open(name) as f:
+                for line in io.BufferedReader(f, buffer_size=1 << 20):
+                    if not line.strip():
+                        continue
+                    d = json.loads(line)
+                    sha = str(d.get("sha256", "")).lower()
+                    if d.get("label") == 1 and HEX64.match(sha):
+                        rows.append((sha, "EMBER2024", d.get("family") or "Known malware hash"))
+    return rows
+
+
+def main(argv: list[str] | None = None) -> None:
+    ap = argparse.ArgumentParser(description="Build the known-bad hash database")
+    ap.add_argument("exports", nargs="*", type=Path, help="MalwareBazaar export files")
+    ap.add_argument("--ember", type=Path, help="folder holding the EMBER2024 zips")
+    args = ap.parse_args(argv)
+
     cfg = load_config()
     db = HashDB(cfg.hash_db)
     db.add_many([(hashlib.sha256(eicar_bytes()).hexdigest(), "EICAR", "EICAR-Test-File")])
 
-    for arg in sys.argv[1:]:
+    # MalwareBazaar goes first: the first source to add a hash names it.
+    for path in args.exports:
         batch = []
-        for sha, sig in parse_export(Path(arg)):
+        for sha, sig in parse_export(path):
             batch.append((sha, "MalwareBazaar", sig))
             if len(batch) >= 50_000:
                 db.add_many(batch)
                 batch.clear()
         db.add_many(batch)
+        print(f"{path.name}: done, {db.count():,} hashes so far", flush=True)
+
+    if args.ember:
+        zips = sorted(args.ember.glob("*.zip"))
+        if not zips:
+            sys.exit(f"no zips in {args.ember}")
+        with mp.Pool(min(len(zips), mp.cpu_count())) as pool:
+            for rows in pool.imap_unordered(ember_hashes, zips):
+                db.add_many(rows)
+                print(f"EMBER2024: +{len(rows):,} malicious rows, {db.count():,} hashes so far", flush=True)
+
     print(f"{cfg.hash_db}: {db.count():,} known-bad hashes")
 
 

@@ -29,6 +29,7 @@ class HashDB:
         self.db_path = str(db_path)
         Path(self.db_path).parent.mkdir(parents=True, exist_ok=True)
         self._local = threading.local()
+        self._count: int | None = None  # counting a million rows takes long enough to notice
         with self._conn() as c:
             c.execute(HASH_SCHEMA)
 
@@ -40,7 +41,9 @@ class HashDB:
         return conn
 
     def count(self) -> int:
-        return self._conn().execute("SELECT COUNT(*) FROM bad_hashes").fetchone()[0]
+        if self._count is None:
+            self._count = self._conn().execute("SELECT COUNT(*) FROM bad_hashes").fetchone()[0]
+        return self._count
 
     def lookup(self, sha256: str) -> tuple[str, str] | None:
         row = self._conn().execute(
@@ -52,6 +55,7 @@ class HashDB:
         c = self._conn()
         c.executemany("INSERT OR IGNORE INTO bad_hashes(sha256, source, signature) VALUES (?,?,?)", rows)
         c.commit()
+        self._count = None
 
     def check(self, sha256: str) -> LayerResult:
         found = self.lookup(sha256)

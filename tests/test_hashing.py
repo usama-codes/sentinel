@@ -30,3 +30,23 @@ def test_built_db_contains_eicar(cfg):
         import pytest
         pytest.skip("run scripts/build_hashdb.py first")
     assert HashDB(cfg.hash_db).check(EICAR_SHA256).hit
+
+
+def test_bazaar_csv_export_names_the_signature(tmp_path):
+    from scripts.build_hashdb import parse_export
+    cols = ["2024-01-01", "a" * 64, "m" * 32, "s" * 40, "r", "x.exe", "exe", "application/x-dosexec", "AgentTesla"]
+    p = tmp_path / "full.csv"
+    p.write_text('# "first_seen_utc","sha256_hash"\n' + ", ".join(f'"{c}"' for c in cols) + "\n")
+    assert list(parse_export(p)) == [("a" * 64, "AgentTesla")]
+
+
+def test_ember_import_keeps_only_malicious_rows(tmp_path):
+    import json
+    import zipfile
+    from scripts.build_hashdb import ember_hashes
+    rows = [{"sha256": "a" * 64, "label": 1, "family": "bedep"}, {"sha256": "b" * 64, "label": 0},
+            {"sha256": "c" * 64, "label": 1, "family": ""}]
+    p = tmp_path / "x.zip"
+    with zipfile.ZipFile(p, "w") as z:
+        z.writestr("w.jsonl", "\n".join(json.dumps(r) for r in rows))
+    assert ember_hashes(p) == [("a" * 64, "EMBER2024", "bedep"), ("c" * 64, "EMBER2024", "Known malware hash")]
