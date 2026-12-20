@@ -18,6 +18,20 @@ The UI follows the design canvas: https://claude.ai/artifact/FjCtXdgPFa1DCiHsJ1H
 | **Scan results** | **Quarantine** |
 | ![Scan results](docs/screenshots/scan.png) | ![Quarantine](docs/screenshots/quarantine.png) |
 
+## Results
+
+The pretrained EMBER2024 ML model on its own (not all four layers together), on a held-out half of the
+EMBER2024 Win32, Win64 and .NET test set (540,000 files). Details in [`docs/report/results.md`](docs/report/results.md).
+
+| Metric | Result |
+|---|---|
+| ROC-AUC | 0.9982 |
+| Malware caught at 1% false alarms | 96.8% |
+| Malware caught at 0.1% false alarms | 88.7% |
+| Evasive malware (challenge set) caught as malicious | 54.6% |
+| Evasive malware caught as suspicious or malicious (about 5% false alarms) | 88.0% |
+| Family name accuracy (best guess) | 65.4% |
+
 ## Setup (Windows, Python 3.11)
 
 ```powershell
