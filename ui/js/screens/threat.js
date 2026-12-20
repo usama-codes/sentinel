@@ -136,7 +136,7 @@ function why(r) {
   }
   return html`<div class="shap">
     ${raw(items.length ? html`<ul class="rules">${raw(items.join(""))}</ul>` : "")}
-    <p class="note">${ml?.skipped ? `The ML model didn't score this file (${ml.detail.toLowerCase()}), so there are no model signals. ` : ""}${r.reason || ""}</p>
+    <p class="note">${ml?.skipped ? `The ML model didn't score this file (${ml.detail.replace(/^./, (c) => c.toLowerCase())}), so there are no model signals. ` : ""}${r.reason || ""}</p>
   </div>`;
 }
 

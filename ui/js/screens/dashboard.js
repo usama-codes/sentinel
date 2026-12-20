@@ -124,7 +124,7 @@ function verdictCard(v) {
 
 function layerStrip(l) {
   const items = [
-    { icon: "fingerprint", name: "Hash database", desc: `${compact(l.hash_count)} signatures` },
+    { icon: "fingerprint", name: "Hash database", desc: `${compact(l.hash_count)} ${l.hash_count === 1 ? "signature" : "signatures"}` },
     { icon: "rule", name: "YARA rules", desc: `${fmt.int(l.rule_count)} loaded` },
     { icon: "neurology", name: "ML detector", desc: l.ml_status === "ready" ? "EMBER2024 · LightGBM" : l.ml_status },
     { icon: "auto_awesome", name: "AI analyst", desc: l.ai_connected ? "Connected" : "Not configured" },

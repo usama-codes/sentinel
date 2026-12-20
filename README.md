@@ -42,7 +42,7 @@ nothing leaves the machine. Settings shows whether it is connected.
 Other entry points:
 
 * CLI scan: `python -m engine.scanner <file-or-folder>` (or `Sentinel.exe --scan <path>` in a build) prints JSON.
-* Tests: `python -m pytest` (47 tests). Outside Windows, set `SENTINEL_TEST_PE=<benign .exe>` for the two ML tests that need a real PE.
+* Tests: `python -m pytest` (48 tests). Outside Windows, set `SENTINEL_TEST_PE=<benign .exe>` for the two ML tests that need a real PE.
 * UI in a normal browser with mock data: `cd ui && python -m http.server`, then open `http://localhost:8000`.
 
 ## Evaluation

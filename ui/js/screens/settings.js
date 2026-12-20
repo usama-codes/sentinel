@@ -36,7 +36,7 @@ export async function render(main) {
         <div class="card-title">Detection engine<span class="sub">Three layers, then the analyst</span></div>
         <div class="divider"></div>
         <dl class="kv">
-          <dt>Hash database</dt><dd>${fmt.int(e.hash_count)} known-bad hashes</dd>
+          <dt>Hash database</dt><dd>${fmt.int(e.hash_count)} known-bad ${e.hash_count === 1 ? "hash" : "hashes"}</dd>
           <dt>YARA rules</dt><dd>${fmt.int(e.rule_count)} rules</dd>
           <dt>ML model</dt><dd>${e.model || "—"}</dd>
           <dt>Model status</dt><dd>${e.ml_status === "ready" ? "Ready" : e.ml_status}</dd>

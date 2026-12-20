@@ -251,7 +251,7 @@ class Api:
         scan = self._store.get_scan(scan_id)
         if not scan:
             return {"error": "Scan not found"}
-        res = self._window.create_file_dialog(webview.SAVE_DIALOG, save_filename=f"sentinel-scan-{scan_id}.html",
+        res = self._window.create_file_dialog(webview.FileDialog.SAVE, save_filename=f"sentinel-scan-{scan_id}.html",
                                               file_types=("HTML report (*.html)",))
         if not res:
             return {"cancelled": True}
@@ -290,12 +290,12 @@ class Api:
     # ---- native dialogs ----------------------------------------------------------------
     def pick_files(self) -> list[str]:
         import webview
-        res = self._window.create_file_dialog(webview.OPEN_DIALOG, allow_multiple=True)
+        res = self._window.create_file_dialog(webview.FileDialog.OPEN, allow_multiple=True)
         return list(res or [])
 
     def pick_folder(self) -> str | None:
         import webview
-        res = self._window.create_file_dialog(webview.FOLDER_DIALOG)
+        res = self._window.create_file_dialog(webview.FileDialog.FOLDER)
         return res[0] if res else None
 
     # ---- window chrome -----------------------------------------------------------------
@@ -303,18 +303,16 @@ class Api:
         self._window.minimize()
 
     def win_toggle_maximize(self) -> bool:
-        if self._maximized:
-            self._window.restore()
         form = getattr(self._window, "native", None)
         if hasattr(form, "MaximizedBounds"):  # Windows (WinForms)
             return self._toggle_winforms(form)
+        if self._maximized:
+            self._window.restore()
         else:
             self._window.maximize()
         self._maximized = not self._maximized
         return self._maximized
 
-    def win_close(self) -> None:
-        for ev in self._scans.values():
     @staticmethod
     def _toggle_winforms(form) -> bool:
         """A frameless form maximizes over the taskbar unless bounded to the monitor's work area.
@@ -335,6 +333,8 @@ class Api:
 
         return bool(form.Invoke(Func[Boolean](toggle)))
 
+    def win_close(self) -> None:
+        for ev in self._scans.values():
             ev.set()
         if self._watcher:
             self._watcher.stop()
