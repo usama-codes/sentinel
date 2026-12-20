@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import logging
+import mmap
 from pathlib import Path
 
 import yara
@@ -23,12 +24,19 @@ class YaraLayer:
         self.rule_count = sum(1 for _ in self.rules) if self.rules else 0
         self.file_count = len(filepaths)
 
-    def scan(self, path: str | Path, timeout: int = 10) -> LayerResult:
+    def scan(self, path: str | Path, bytez: bytes | None = None, timeout: int = 10) -> LayerResult:
         if self.rules is None:
             return LayerResult(layer="yara", skipped=True, detail="No rules loaded")
         try:
-            matches = self.rules.match(str(path), timeout=timeout)
-        except yara.Error as e:  # unreadable, locked, timeout
+            # Python opens the file, not libyara: libyara can't open non-ASCII paths on Windows.
+            if bytez is not None:
+                matches = self.rules.match(data=bytez, timeout=timeout)
+            elif Path(path).stat().st_size:
+                with open(path, "rb") as f, mmap.mmap(f.fileno(), 0, access=mmap.ACCESS_READ) as view:
+                    matches = self.rules.match(data=view, timeout=timeout)
+            else:
+                matches = []
+        except (yara.Error, OSError, ValueError) as e:  # unreadable, locked, timeout
             log.warning("yara failed on %s: %s", path, e)
             return LayerResult(layer="yara", skipped=True, detail=f"Could not scan: {e}")
         if not matches:
