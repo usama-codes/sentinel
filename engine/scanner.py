@@ -72,7 +72,7 @@ class Engine:
             sha = sha256_file(path)
 
         hash_r = self.hashdb.check(sha)
-        yara_r = self.yara.scan(path)
+        yara_r = self.yara.scan(path, bytez)
         ml_r, vec = self.ml.scan(path, bytez)
         facts = pe_facts(bytez) if bytez is not None else {"is_pe": None, "file_type": "Large file", "signals": []}
 
