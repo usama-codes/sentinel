@@ -51,17 +51,19 @@ The pretrained family model has 2538 classes but ships no names. Names were reco
 
 ## Scan speed
 
-200 benign PE files from `~/.wine/drive_c/windows/system32` (mean size 1,528 KB): mean **1075 ms** per file (median 652 ms, p95 2741 ms, about 720 ms per MB), of which ML feature extraction + scoring is 836 ms. Times are single-threaded; the app scans with a worker pool. Of these benign files, 63 scored above T_LOW and 19 above T_HIGH.
+200 benign PE files from `C:\Windows\System32` (mean size 445 KB): mean **1447 ms** per file (median 885 ms, p95 4217 ms, about 3,332 ms per MB), of which ML feature extraction + scoring is 957 ms. Times are single-threaded; the app scans with a worker pool. Of these benign files, 1 scored above T_LOW and 0 above T_HIGH.
 
 ## Layer comparison on the demo set
 
 | File | Hash | YARA | ML | Caught by | Verdict |
 |---|---|---|---|---|---|
+| calc.exe | — | — | 0.15 | ML | suspicious |
 | eicar.com | hit | EICAR_Test_File | Not a PE file | YARA + Hash | malicious |
 | eicar_injection.com | — | EICAR_Test_File | Not a PE file | YARA | malicious |
+| mspaint.exe | — | — | 0.00 | — | clean |
+| notepad.exe | — | — | 0.02 | — | clean |
 | readme.txt | — | — | Not a PE file | — | clean |
 | update.ps1 | — | Script_PowerShell_Download_Exec | Not a PE file | YARA | suspicious |
-| vcredist_x86.exe | — | — | 0.01 | — | clean |
 
 ## Reading these numbers
 
