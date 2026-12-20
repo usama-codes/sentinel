@@ -303,6 +303,9 @@ class Api:
     def win_toggle_maximize(self) -> bool:
         if self._maximized:
             self._window.restore()
+        form = getattr(self._window, "native", None)
+        if hasattr(form, "MaximizedBounds"):  # Windows (WinForms)
+            return self._toggle_winforms(form)
         else:
             self._window.maximize()
         self._maximized = not self._maximized
@@ -310,6 +313,26 @@ class Api:
 
     def win_close(self) -> None:
         for ev in self._scans.values():
+    @staticmethod
+    def _toggle_winforms(form) -> bool:
+        """A frameless form maximizes over the taskbar unless bounded to the monitor's work area.
+        The state is read from the form, so it stays right after Win+Up or a restore from the taskbar."""
+        from System import Boolean, Func
+        from System.Drawing import Rectangle
+        from System.Windows.Forms import FormWindowState, Screen
+
+        def toggle():
+            if form.WindowState == FormWindowState.Maximized:
+                form.WindowState = FormWindowState.Normal
+                return False
+            screen = Screen.FromHandle(form.Handle)
+            area, bounds = screen.WorkingArea, screen.Bounds
+            form.MaximizedBounds = Rectangle(area.X - bounds.X, area.Y - bounds.Y, area.Width, area.Height)
+            form.WindowState = FormWindowState.Maximized
+            return True
+
+        return bool(form.Invoke(Func[Boolean](toggle)))
+
             ev.set()
         if self._watcher:
             self._watcher.stop()
