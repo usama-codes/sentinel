@@ -40,7 +40,8 @@ Evaluated in order; first match wins (`engine/decision.py`, table-tested in `tes
 2. YARA rule with `severity = "high"` → **malicious**.
 3. ML score ≥ T_HIGH → **malicious**.
 4. ML score ≥ T_LOW, or any other YARA hit → **suspicious**.
-5. Otherwise → **clean**. Files that could not be read are **skipped**.
+5. Otherwise → **clean**. Files that could not be read are **skipped**, as is a program too
+   large for the ML check that nothing else flagged.
 
 A file the user marked as safe (allowlist by SHA-256) is clean unless its hash is a known-bad hit.
 
@@ -75,6 +76,8 @@ held-out samples. Hash and YARA family names take priority; the ML family is alw
 
 ## Privacy
 
-Only structured evidence goes to the cloud LLM: verdict, layer results, the top signals, PE facts, up to 30
-printable strings (80 characters each), and for scripts the first 3,000 characters. The file itself is never
-uploaded. With no API key nothing leaves the machine.
+The cloud LLM receives the verdict, layer results, top signals, PE facts, the file name and, for programs, up
+to 30 printable strings (80 characters each). For scripts, documents and other non-programs those strings are
+the file's own content, so they are sent only if `[analyst] send_file_text` is on (off by default); then a
+flagged script's first 3,000 characters go too, which for a short script is the whole file. Without an API key
+nothing leaves the machine. With one, a request is made when the user opens a flagged file.

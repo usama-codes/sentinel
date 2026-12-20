@@ -42,3 +42,12 @@ def test_cancel(tmp_path):
     cancel.set()
     counts = scan_paths(make_engine(tmp_path), [tmp_path], cancel=cancel)
     assert counts["cancelled"] and counts["scanned"] == 0
+
+
+def test_oversized_program_is_skipped_not_clean(tmp_path):
+    engine = make_engine(tmp_path)
+    engine.max_bytes = engine.ml.max_bytes = 100
+    (tmp_path / "big.exe").write_bytes(b"MZ" + bytes(200))
+    (tmp_path / "big.txt").write_bytes(bytes(200))
+    assert engine.scan_file(tmp_path / "big.exe")[0].verdict == Verdict.SKIPPED
+    assert engine.scan_file(tmp_path / "big.txt")[0].verdict == Verdict.CLEAN

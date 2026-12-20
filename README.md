@@ -7,7 +7,7 @@ AI-powered antivirus for Windows, built as an Information Security course projec
 1. **Hash database** – SHA-256 against known-malware hashes (MalwareBazaar and EMBER2024 lists + EICAR).
 2. **YARA rules** – EICAR, UPX packer, PowerShell/WSH droppers, Defender tampering, plus any community rules you drop in `rules/community/`.
 3. **ML detector** – EMBER2024's pretrained LightGBM model on 2,568 static PE features, with SHAP explanations in plain words and a family best-guess.
-4. **AI analyst** (optional) – an LLM (Anthropic, OpenAI or Gemini) explains flagged files in plain English. It sees structured evidence only, never the file, and **cannot change a verdict**.
+4. **AI analyst** (optional) – an LLM (Anthropic, OpenAI or Gemini) explains flagged files in plain English. It receives the findings, the file name and short strings from programs (the text of scripts and documents only if you turn on `send_file_text`), and **cannot change a verdict**.
 
 The full spec is in [`docs/Sentinel_Implementation_Spec.md`](docs/Sentinel_Implementation_Spec.md).
 The UI follows the design canvas: https://claude.ai/artifact/FjCtXdgPFa1DCiHsJ1HB8b. Screenshots below use the browser mock data.
@@ -68,7 +68,7 @@ nothing leaves the machine. Settings shows whether it is connected.
 Other entry points:
 
 * CLI scan: `python -m engine.scanner <file-or-folder>` (or `Sentinel.exe --scan <path>` in a build) prints JSON.
-* Tests: `python -m pytest` (51 tests). Outside Windows, set `SENTINEL_TEST_PE=<benign .exe>` for the two ML tests that need a real PE.
+* Tests: `python -m pytest` (54 tests). Outside Windows, set `SENTINEL_TEST_PE=<benign .exe>` for the two ML tests that need a real PE.
 * UI in a normal browser with mock data: `cd ui && python -m http.server`, then open `http://localhost:8000`.
 
 ## Evaluation

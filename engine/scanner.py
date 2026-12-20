@@ -80,6 +80,10 @@ class Engine:
             verdict, caught_by, reason = Verdict.CLEAN, [], "Marked as safe by you"
         else:
             verdict, caught_by, reason = decide(hash_r, yara_r, ml_r, self.cfg.t_high, self.cfg.t_low)
+            # A program padded past the ML size limit must not pass as clean: it was never scored.
+            if verdict == Verdict.CLEAN and size > self.max_bytes and _starts_like_program(path):
+                verdict = Verdict.SKIPPED
+                reason = f"Program too large for the ML check ({size // (1024 * 1024)} MB)"
 
         family = None
         if verdict in (Verdict.MALICIOUS, Verdict.SUSPICIOUS):
@@ -126,6 +130,11 @@ class Engine:
                               verdict=Verdict.SKIPPED, caught_by=[],
                               layers=[LayerResult(layer="hash", skipped=True, detail=str(e))],
                               reason="Could not read file", error=str(e)), None
+
+
+def _starts_like_program(path: Path) -> bool:
+    with open(path, "rb") as f:
+        return f.read(2) == b"MZ"
 
 
 # ---- file enumeration --------------------------------------------------------------------
