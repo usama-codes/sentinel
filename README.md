@@ -35,14 +35,14 @@ python scripts\build_hashdb.py           # EICAR only; pass a MalwareBazaar expo
 python app.py                            # --debug opens devtools
 ```
 
-**AI analyst (optional).** Copy `.env.example` to `.env` and set `ANTHROPIC_API_KEY` (or `OPENAI_API_KEY` /
-`GEMINI_API_KEY` and change `[analyst] provider` in `config.toml`). Without a key the analyst card is hidden and
+**AI analyst (optional).** Copy `.env.example` to `.env` and set `GEMINI_API_KEY` (or `ANTHROPIC_API_KEY` /
+`OPENAI_API_KEY` and change `[analyst] provider` in `config.toml`). Without a key the analyst card is hidden and
 nothing leaves the machine. Settings shows whether it is connected.
 
 Other entry points:
 
 * CLI scan: `python -m engine.scanner <file-or-folder>` (or `Sentinel.exe --scan <path>` in a build) prints JSON.
-* Tests: `python -m pytest` (48 tests). Outside Windows, set `SENTINEL_TEST_PE=<benign .exe>` for the two ML tests that need a real PE.
+* Tests: `python -m pytest` (49 tests). Outside Windows, set `SENTINEL_TEST_PE=<benign .exe>` for the two ML tests that need a real PE.
 * UI in a normal browser with mock data: `cd ui && python -m http.server`, then open `http://localhost:8000`.
 
 ## Evaluation
