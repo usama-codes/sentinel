@@ -264,7 +264,7 @@ Implement `AnthropicProvider`, `OpenAIProvider` and `GeminiProvider`. Choose one
 
 ### 5.8 Scanner (`scanner.py`)
 - `scan_path(path, on_progress)` walks the folder (skipping symlinks and `C:\Windows\WinSxS`-style noise when doing a quick scan) and scans files with a `ThreadPoolExecutor(max_workers=4)`.
-- **Quick scan** = Downloads, Desktop, Documents, `%TEMP%`. **Full scan** = all fixed drives. **Custom** = a folder chosen by the user.
+- **Quick scan** = Downloads, Desktop, Documents (`%TEMP%` was dropped: about 28,700 files made it take hours). **Full scan** = all fixed drives. **Custom** = a folder chosen by the user.
 - Progress events every ~100 ms: `{"scanned": n, "total": t, "current": path, "found": k}`, pushed with `window.evaluate_js("window.onScanProgress(...)")`.
 - Cancellable through a `threading.Event`.
 - Per-file errors (locked or no permission) are logged and shown as "Skipped". They never crash the scan.

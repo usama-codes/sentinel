@@ -19,7 +19,7 @@ export async function render(main) {
 
   const headline = !last ? "Run your first scan"
     : d.protected ? "Your device is protected" : "Protection is limited";
-  const lastText = !last ? "No scans yet. A quick scan checks Downloads, Desktop, Documents and Temp."
+  const lastText = !last ? "No scans yet. A quick scan checks Downloads, Desktop and Documents."
     : `${cap(last.kind)} scan · ${fmt.ago(last.finished_at)} · ${fmt.int(last.files_scanned)} files, ${
       (last.malicious + last.suspicious) ? `${last.malicious + last.suspicious} flagged` : "no threats"}`;
 

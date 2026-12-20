@@ -141,7 +141,7 @@ def _starts_like_program(path: Path) -> bool:
 
 def quick_scan_roots() -> list[Path]:
     home = Path.home()
-    roots = [home / "Downloads", home / "Desktop", home / "Documents", Path(os.environ.get("TEMP", "/tmp"))]
+    roots = [home / "Downloads", home / "Desktop", home / "Documents"]
     return [r for r in roots if r.exists()]
 
 
