@@ -139,7 +139,9 @@ class Api:
                 continue
             full = json.loads(r["result_json"])
             ml = next((l for l in full.get("layers", []) if l["layer"] == "ml"), None)
-            out.append({"id": r["id"], "path": r["path"], "name": Path(r["path"]).name,
+            # a hash match outranks "Mark as safe", same as at scan time
+            allowed = ("Hash" not in r["caught_by"] and bool(r["sha256"]) and self._store.is_allowed(r["sha256"]))
+            out.append({"id": r["id"], "allowed": allowed, "path": r["path"], "name": Path(r["path"]).name,
                         "ml_note": ml["detail"] if ml and ml.get("skipped") else None,
                         "verdict": r["verdict"], "caught_by": r["caught_by"], "ml_score": r["ml_score"],
                         "family": r["family"], "size": r["size"], "file_type": full.get("file_type"),
