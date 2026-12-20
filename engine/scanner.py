@@ -120,7 +120,7 @@ class Engine:
         """Never raises: locked / unreadable files come back as SKIPPED."""
         try:
             return self.scan_file(path)
-        except (OSError, PermissionError) as e:
+        except Exception as e:  # one unreadable or malformed file must never abort the whole scan
             log.info("skipped %s: %s", path, e)
             return ScanResult(path=str(path), sha256="", size=0, file_type="Unknown", signed=None,
                               verdict=Verdict.SKIPPED, caught_by=[],
