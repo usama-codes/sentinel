@@ -31,6 +31,8 @@ def default_vault_dir() -> Path:
     base = os.environ.get("LOCALAPPDATA")
     if base:
         return Path(base) / "Sentinel"
+    if sys.platform == "darwin":
+        return Path.home() / "Library" / "Application Support" / "Sentinel"
     return Path.home() / ".local" / "share" / "Sentinel"
 
 

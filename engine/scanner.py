@@ -34,6 +34,10 @@ SCRIPT_EXCERPT = 3000  # characters of a flagged script sent to the analyst (as 
 
 SKIP_DIRS_QUICK = {"node_modules", ".git", "__pycache__", ".venv", "venv", "WinSxS", "$Recycle.Bin"}
 SKIP_DIRS_FULL = {"WinSxS", "$Recycle.Bin", "System Volume Information"}
+# Absolute paths a full scan of "/" must not enter on macOS / Linux: virtual filesystems, swap, mounted
+# volumes, and macOS's firmlinked data volume (/System/Volumes/Data mirrors the whole disk a second time).
+SKIP_PATHS_FULL = {"/proc", "/sys", "/dev", "/run", "/mnt", "/media", "/Volumes", "/System/Volumes",
+                   "/private/var/vm", "/cores"}
 
 
 class Engine:
@@ -158,7 +162,8 @@ def full_scan_roots() -> list[Path]:
     return [Path("/")]
 
 
-def iter_files(paths: Iterable[str | Path], skip_dirs: set[str], cancel: threading.Event | None = None):
+def iter_files(paths: Iterable[str | Path], skip_dirs: set[str], cancel: threading.Event | None = None,
+               skip_paths: set[str] = frozenset()):
     for p in paths:
         p = Path(p)
         if p.is_symlink():
@@ -170,6 +175,7 @@ def iter_files(paths: Iterable[str | Path], skip_dirs: set[str], cancel: threadi
             if cancel and cancel.is_set():
                 return
             dirnames[:] = [d for d in dirnames if d not in skip_dirs
+                           and os.path.join(dirpath, d) not in skip_paths
                            and not os.path.islink(os.path.join(dirpath, d))]
             for name in filenames:
                 fp = Path(dirpath) / name
@@ -185,7 +191,8 @@ def scan_paths(engine: Engine, paths: Iterable[str | Path], *, kind: str = "cust
     """Scan everything under `paths`. Returns final counts. Cancellable via `cancel`."""
     cancel = cancel or threading.Event()
     skip = SKIP_DIRS_FULL if kind == "full" else SKIP_DIRS_QUICK
-    files = list(iter_files(paths, skip, cancel))
+    skip_paths = SKIP_PATHS_FULL if kind == "full" and os.name != "nt" else frozenset()
+    files = list(iter_files(paths, skip, cancel, skip_paths))
     counts = {"scanned": 0, "total": len(files), "found": 0,
               "malicious": 0, "suspicious": 0, "clean": 0, "skipped": 0, "cancelled": False}
     last_emit = 0.0

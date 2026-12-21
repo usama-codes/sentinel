@@ -53,6 +53,8 @@ def main() -> None:
             packed = out / f"{pe.stem}_upx{pe.suffix}"
             shutil.copy2(pe, packed)
             subprocess.run([upx, "-q", "--force", str(packed)], check=False, capture_output=True)
+    if not pes:
+        print("note: no benign PEs found to copy. Outside Windows, pass one with --pe (e.g. a Microsoft-signed installer)")
     print(f"demo set in {out}: {sorted(p.name for p in out.iterdir())}")
     if not upx:
         print("note: `upx` not found, so no packed copies were made (https://upx.github.io)")

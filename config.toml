@@ -6,7 +6,8 @@ models_dir = "data/models"
 hash_db = "data/hashes.sqlite"
 app_db = "data/sentinel.sqlite"
 rules_dir = "rules"
-# vault defaults to %LOCALAPPDATA%\Sentinel (Windows) or ~/.local/share/Sentinel (elsewhere)
+# vault defaults to %LOCALAPPDATA%\Sentinel (Windows), ~/Library/Application Support/Sentinel (macOS)
+# or ~/.local/share/Sentinel (Linux)
 vault_dir = ""
 
 [ml]

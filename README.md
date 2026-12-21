@@ -71,6 +71,34 @@ Other entry points:
 * Tests: `python -m pytest` (54 tests). Outside Windows, set `SENTINEL_TEST_PE=<benign .exe>` for the two ML tests that need a real PE.
 * UI in a normal browser with mock data: `cd ui && python -m http.server`, then open `http://localhost:8000`.
 
+## Setup (macOS / Linux, Python 3.11)
+
+Sentinel scans Windows files, but the app runs on macOS and Linux too. The steps are the same as on Windows:
+
+```bash
+# macOS: brew install python@3.11 libomp      (LightGBM needs libomp)
+# Fedora: sudo dnf install python3.11          Ubuntu: sudo apt install python3.11-venv
+python3.11 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt                # macOS gets pywebview's Cocoa backend; Linux gets PyQt6
+
+git clone https://github.com/FutureComputing4AI/EMBER2024.git ../EMBER2024
+git -C ../EMBER2024 checkout 0ef753e81d98bf209f71b03cd331dfc190b5b54d
+pip install ../EMBER2024
+
+python scripts/setup_models.py --all
+python scripts/build_hashdb.py
+python app.py
+```
+
+* `data/` is not in git, so run `setup_models.py` and `build_hashdb.py` on every new machine.
+* The quarantine vault is in `~/Library/Application Support/Sentinel` on macOS and `~/.local/share/Sentinel` on Linux.
+* A full scan starts at `/` and skips `/proc`, `/sys`, `/dev`, `/Volumes`, `/System/Volumes` and similar paths.
+  On macOS, give your terminal (or Python) Full Disk Access to scan protected folders.
+* There are no Windows programs to copy for the demo set. Pass any benign `.exe` with `--pe`. A Microsoft-signed
+  installer such as `VC_redist.x64.exe` scores as clean. Wine's builtin programs, like its `notepad.exe`, are a good
+  false-positive example (ML score about 0.68).
+
 ## Evaluation
 
 No training: the EMBER2024 test set is scored with the pretrained model, thresholds are picked on one half and

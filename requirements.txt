@@ -1,7 +1,12 @@
 # EMBER2024 / thrember is not on PyPI: pip install ../EMBER2024 (commit 0ef753e, see README)
 # thrember imports signify.authenticode.SignedPEFile, which signify 0.8+ removed
 signify<0.8
+# pywebview's window backend: WebView2 on Windows, Cocoa/WebKit on macOS (pyobjc comes with pywebview).
+# Linux has no backend by default, so use Qt there.
 pywebview
+PyQt6; sys_platform == "linux"
+PyQt6-WebEngine; sys_platform == "linux"
+qtpy; sys_platform == "linux"
 lightgbm
 shap
 pefile
